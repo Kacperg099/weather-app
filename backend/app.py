@@ -127,6 +127,12 @@ def is_valid_city(city: str) -> bool:
     return bool(re.fullmatch(r"[\w\s\-'.]+", city, re.UNICODE))
 
 
+def extract_hour_minute(iso_datetime):
+    if isinstance(iso_datetime, str) and "T" in iso_datetime:
+        return iso_datetime.split("T", 1)[1][:5]
+    return None
+
+
 @app.route("/api/health", methods=["GET"])
 def health_check():
     db_status = "disconnected"
@@ -183,7 +189,9 @@ def get_weather(city: str):
             params={
                 "latitude": lat,
                 "longitude": lon,
-                "current": "temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,weather_code",
+                "current": "temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,weather_code,surface_pressure,cloud_cover,is_day",
+                "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max",
+                "forecast_days": 5,
                 "timezone": "auto",
             },
             timeout=5,
@@ -197,8 +205,33 @@ def get_weather(city: str):
     if not current:
         return jsonify({"error": "Brak aktualnych danych pogodowych dla tej lokalizacji."}), 502
 
+    daily = weather_data.get("daily") or {}
+    dates = daily.get("time") or []
+    daily_codes = daily.get("weather_code") or []
+    temps_max = daily.get("temperature_2m_max") or []
+    temps_min = daily.get("temperature_2m_min") or []
+    precip_probs = daily.get("precipitation_probability_max") or []
+    sunrises = daily.get("sunrise") or []
+    sunsets = daily.get("sunset") or []
+    uv_indices = daily.get("uv_index_max") or []
+
+    forecast = []
+    for i in range(len(dates)):
+        day_code = daily_codes[i] if i < len(daily_codes) else None
+        forecast.append(
+            {
+                "date": dates[i],
+                "weather_code": day_code,
+                "description": WMO_WEATHER_CODES.get(day_code, "Brak opisu"),
+                "temp_max": temps_max[i] if i < len(temps_max) else None,
+                "temp_min": temps_min[i] if i < len(temps_min) else None,
+                "precipitation_probability": precip_probs[i] if i < len(precip_probs) else None,
+            }
+        )
+
     weather_code = current.get("weather_code")
     description = WMO_WEATHER_CODES.get(weather_code, "Nieznane warunki pogodowe")
+    raw_pressure = current.get("surface_pressure")
 
     result = {
         "city": city_name,
@@ -207,8 +240,15 @@ def get_weather(city: str):
         "feels_like": current.get("apparent_temperature"),
         "humidity": current.get("relative_humidity_2m"),
         "wind_speed": current.get("wind_speed_10m"),
+        "pressure": round(raw_pressure) if raw_pressure is not None else None,
+        "cloud_cover": current.get("cloud_cover"),
+        "is_day": current.get("is_day", 1),
+        "sunrise": extract_hour_minute(sunrises[0]) if sunrises else None,
+        "sunset": extract_hour_minute(sunsets[0]) if sunsets else None,
+        "uv_index": round(uv_indices[0], 1) if uv_indices and uv_indices[0] is not None else None,
         "weather_code": weather_code,
         "description": description,
+        "forecast": forecast,
     }
 
     result["saved_to_db"] = save_search_history(result)

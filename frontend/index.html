@@ -29,7 +29,7 @@
 
         <section class="intro">
             <h2>Sprawdź aktualną pogodę</h2>
-            <p>Wpisz nazwę miasta, aby poznać warunki pogodowe.</p>
+            <p>Wpisz nazwę miasta, aby poznać warunki pogodowe i prognozę na 5 dni.</p>
         </section>
 
         <form id="search-form" class="search-box">
@@ -74,8 +74,33 @@
                     <span>💨 Prędkość wiatru</span>
                     <strong id="wind-speed"></strong>
                 </div>
+
+                <div class="detail">
+                    <span>🌡️ Ciśnienie</span>
+                    <strong id="pressure"></strong>
+                </div>
+
+                <div class="detail">
+                    <span>☁️ Zachmurzenie</span>
+                    <strong id="cloud-cover"></strong>
+                </div>
+
+                <div class="detail">
+                    <span>🌅 Wschód / Zachód</span>
+                    <strong id="sun-times"></strong>
+                </div>
+
+                <div class="detail">
+                    <span>☀️ Indeks UV (maks.)</span>
+                    <strong id="uv-index"></strong>
+                </div>
             </div>
 
+        </section>
+
+        <section id="forecast-section" class="forecast-section" hidden>
+            <h2>Prognoza na 5 dni</h2>
+            <div id="forecast-list" class="forecast-list"></div>
         </section>
 
         <section class="history-section">
