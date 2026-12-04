@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Aplikacja pogodowa działająca w Dockerze">
+    <title>WeatherApp</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+    <header class="header">
+        <div class="brand">
+            <span class="logo">🌤️</span>
+            <div>
+                <h1>WeatherApp</h1>
+                <p>Twoja pogoda w jednym miejscu</p>
+            </div>
+        </div>
+
+        <div id="system-status" class="status">
+            Sprawdzanie połączenia...
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="intro">
+            <h2>Sprawdź aktualną pogodę</h2>
+            <p>Wpisz nazwę miasta, aby poznać warunki pogodowe.</p>
+        </section>
+
+        <form id="search-form" class="search-box">
+            <input
+                type="text"
+                id="city-input"
+                placeholder="Wpisz nazwę miasta..."
+                aria-label="Nazwa miasta"
+                maxlength="100"
+                required
+            >
+            <button type="submit" id="search-button">
+                Szukaj
+            </button>
+        </form>
+
+        <p id="message" role="status"></p>
+
+        <section id="weather-card" class="weather-card" hidden>
+
+            <div class="weather-top">
+                <div>
+                    <span class="eyebrow">AKTUALNA POGODA</span>
+                    <h2 id="city-name"></h2>
+                    <div id="temperature" class="temperature"></div>
+                    <p id="description"></p>
+                    <p class="feels-like">
+                        Odczuwalna: <span id="feels-like"></span>
+                    </p>
+                </div>
+
+                <div id="weather-icon" class="weather-icon"></div>
+            </div>
+
+            <div class="weather-details">
+                <div class="detail">
+                    <span>💧 Wilgotność</span>
+                    <strong id="humidity"></strong>
+                </div>
+
+                <div class="detail">
+                    <span>💨 Prędkość wiatru</span>
+                    <strong id="wind-speed"></strong>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="history-section">
+            <h2>Historia wyszukiwań</h2>
+            <p>Ostatnie 10 wyszukiwanych miejscowości</p>
+
+            <div id="history-list" class="history-list">
+                <p>Brak danych do wyświetlenia.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>WeatherApp © 2026 | Projekt Docker</p>
+        <p>Nginx · Flask · MySQL · Open-Meteo</p>
+    </footer>
+
+</body>
+</html>
